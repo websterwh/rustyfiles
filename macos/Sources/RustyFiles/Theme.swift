@@ -442,16 +442,14 @@ enum Icons {
 /// sidebar's selected place, the active tab, the round glass behind "+"), where the Windows
 /// app draws HyperGlass lenses. It sits *under* the drawn content, so text stays on top.
 /// In light mode it switches from `.clear` to `.regular` so dark text over it never drops
-/// into dark clear-glass refraction.
+/// into dark clear-glass refraction. `GlassView` draws the system's glass on macOS 26 and later,
+/// and a frost (only ever used below that, where lenses are off) before it.
 @MainActor
-final class LensView: NSGlassEffectView {
+final class LensView: GlassView {
     init(cornerRadius: CGFloat) {
-        super.init(frame: .zero)
-        self.cornerRadius = cornerRadius
-        // live lensing under the pointer and on press (macOS 27); use KVC selector check so macOS 26 SDK builds cleanly
-        if #available(macOS 27.0, *), responds(to: Selector(("setEffectIsInteractive:"))) {
-            setValue(true, forKey: "effectIsInteractive")
-        }
+        super.init(kind: .lens, cornerRadius: cornerRadius)
+        // live lensing under the pointer and on press (macOS 27)
+        isInteractive = true
         applyAppearance()
     }
 

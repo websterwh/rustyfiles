@@ -325,7 +325,8 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
     /// - Liquid Glass: one sheet of glass for the whole window, as HyperGlass is one sheet on
     ///   Windows; frosted so text reads over anything behind it, reaching the window's edge,
     ///   where it bends the light. No window shadow: with it macOS draws a black 1 px outline
-    ///   round the window, a dark line round the glass.
+    ///   round the window, a dark line round the glass. macOS 26 and later only; older systems
+    ///   get the translucent window below.
     /// - Translucent: macOS's translucent window material, the desktop's tone showing.
     /// - Solid: an opaque window, as Finder; the palette paints it.
     private func applyMaterial() {
@@ -333,13 +334,14 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         backdrop?.removeFromSuperview()
         backdrop = nil
         // Black (OLED) is opaque whatever the material
-        let material: AppSettings.Material = AppSettings.theme == .black ? .solid : AppSettings.material
+        var material: AppSettings.Material = AppSettings.theme == .black ? .solid : AppSettings.material
+        // Liquid Glass needs macOS 26; before it the glass window is the translucent one
+        if material == .glass && !LiquidGlass.isAvailable { material = .finder }
         let view: NSView?
         switch material {
         case .glass:
-            let g = NSGlassEffectView()
+            let g = GlassView(kind: .window, cornerRadius: Metrics.windowRadius)
             g.style = .regular
-            g.cornerRadius = Metrics.windowRadius
             view = g
         case .finder:
             let v = NSVisualEffectView()

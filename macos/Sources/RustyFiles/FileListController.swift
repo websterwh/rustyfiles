@@ -2866,8 +2866,8 @@ final class ProgressCard {
         p.isFloatingPanel = true
         p.backgroundColor = .clear
         p.hasShadow = true
-        let glass = NSGlassEffectView(frame: p.contentView!.bounds)
-        glass.cornerRadius = 14
+        let glass = GlassView(kind: .card, cornerRadius: 14)
+        glass.frame = p.contentView!.bounds
         glass.autoresizingMask = [.width, .height]
         let content = NSView(frame: glass.bounds)
         label.frame = NSRect(x: 14, y: 26, width: 272, height: 38)

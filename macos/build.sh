@@ -5,8 +5,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 CONFIG="${1:-release}"
-# The app runs on macOS 26 and later; the Rust core's C parts (zstd, …) must be built for it too.
-export MACOSX_DEPLOYMENT_TARGET=26.0
+# The app runs on macOS 14 (Sonoma) and later — Package.swift and Info.plist give the same
+# minimum — and the Rust core's C parts (zstd, …) must be built for it too.
+export MACOSX_DEPLOYMENT_TARGET=14.0
 SWIFT_SRC=macos/Sources
 
 # rf-mac is a workspace of its own (the root workspace is the Windows app's); its build goes

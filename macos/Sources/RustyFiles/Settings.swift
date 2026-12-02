@@ -152,7 +152,9 @@ enum AppSettings {
         set { set(newValue.rawValue, "material") }
     }
 
-    static var isGlass: Bool { material == .glass }
+    /// The glass setting, on a system that can draw it (macOS 26 and later): below that the same
+    /// choice is drawn as the translucent window, and the glass-only touches stay off.
+    static var isGlass: Bool { material == .glass && LiquidGlass.isAvailable }
 
     // MARK: Layout
 

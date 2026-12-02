@@ -23,7 +23,7 @@
   <a href="https://github.com/gelenmedya/rustyfiles/releases/latest"><img alt="Latest version" src="https://img.shields.io/github/v/release/gelenmedya/rustyfiles?label=download&labelColor=232326&color=ff6a1a"></a>
   <a href="https://github.com/gelenmedya/rustyfiles/releases"><img alt="Downloads" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fgelenmedya%2Frustyfiles%2Fbadges%2Fdownloads.json"></a>
   <img alt="Windows 11, x64 and ARM64" src="https://img.shields.io/badge/Windows_11-x64_%7C_ARM64-3d3d44?labelColor=232326">
-  <img alt="macOS 26 on Apple silicon and Intel, beta" src="https://img.shields.io/badge/macOS_26-Apple_silicon_and_Intel_(beta)-3d3d44?labelColor=232326">
+  <img alt="macOS 14 and later on Apple silicon and Intel, beta" src="https://img.shields.io/badge/macOS_14%2B-Apple_silicon_and_Intel_(beta)-3d3d44?labelColor=232326">
   <a href="https://github.com/gelenmedya/rustyfiles/releases/latest"><img alt="Every release is scanned on VirusTotal: the reports are linked at the end of its notes" src="https://img.shields.io/badge/VirusTotal-every_release_scanned-3d3d44?labelColor=232326"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-3d3d44?labelColor=232326"></a>
 </p>
@@ -349,7 +349,8 @@ The same file manager, drawn natively with AppKit and Liquid Glass over the same
 dual pane, every view, Quick Look on <kbd>Space</kbd>, archives as folders, bulk rename, disk usage,
 the Shelf, colour tags, Git status, Connect to Server, Ferry and the same 49 languages. The Dock, the
 desktop, HyperSearch and DirectLook stay on Windows for now, and HyperDownload's Mac build follows in
-its own release. Apple silicon and Intel Macs with macOS 26 (Tahoe). It updates itself like the Windows app.
+its own release. Apple silicon and Intel Macs with macOS 14 (Sonoma) or later: Liquid Glass on
+macOS 26, a frosted window on the systems before it. It updates itself like the Windows app.
 
 ## Install
 
@@ -362,7 +363,8 @@ quietly in the background.
 
 **macOS (beta).** [Download rustyfiles-mac.dmg](https://github.com/gelenmedya/rustyfiles/releases/latest/download/rustyfiles-mac.dmg),
 open it and drag rustyfiles to Applications. It is signed and notarized by Apple, so it opens like any
-other Mac app.
+other Mac app. The published beta builds need macOS 26; built from source it runs on macOS 14 (Sonoma)
+and later, with a frosted window in place of Liquid Glass before macOS 26.
 
 <details>
 <summary><b>Scoop, portable, ARM64, default file manager, uninstalling</b></summary>
@@ -409,7 +411,8 @@ cd rustyfiles
 ```
 
 `cargo run --release -p rf-app --bin rustyfiles` starts it without installing. The macOS app lives in `macos/` and
-`crates/rf-mac`, outside the Windows workspace.
+`crates/rf-mac`, outside the Windows workspace: build it on the Mac with `macos/build.sh` (Xcode 15 or later),
+and it runs on macOS 14 (Sonoma) and later, drawing Liquid Glass on macOS 26 and a frosted window before it.
 
 </details>
 

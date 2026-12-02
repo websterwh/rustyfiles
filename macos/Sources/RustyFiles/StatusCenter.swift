@@ -479,20 +479,8 @@ final class FerryQuestions {
         p.backgroundColor = .clear
         p.hasShadow = true
         p.isMovable = false
-        let backdrop: NSView
-        if AppSettings.isGlass {
-            let g = NSGlassEffectView()
-            g.cornerRadius = 16
-            backdrop = g
-        } else {
-            let v = NSVisualEffectView()
-            v.material = .popover
-            v.state = .active
-            v.wantsLayer = true
-            v.layer?.cornerRadius = 16
-            v.layer?.masksToBounds = true
-            backdrop = v
-        }
+        // the card's glass on macOS 26, a frost with the same corners before it
+        let backdrop = GlassView(kind: .card, cornerRadius: 16)
         backdrop.frame = NSRect(x: 0, y: 0, width: 380, height: 176)
         backdrop.autoresizingMask = [.width, .height]
         view.frame = backdrop.bounds

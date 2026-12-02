@@ -1,6 +1,9 @@
-// swift-tools-version: 6.0
+// swift-tools-version: 5.9
 // The macOS app. Build it with `macos/build.sh`, which first builds the Rust core
 // (crates/rf-mac) and generates its Swift bindings into Sources/.
+//
+// 5.9 and macOS 14: the app builds and runs on Sonoma, with the Xcode that ships there.
+// Liquid Glass is used on macOS 26 and later where the SDK declares it (see GlassView.swift).
 
 import Foundation
 import PackageDescription
@@ -12,7 +15,7 @@ let rustLib = ProcessInfo.processInfo.environment["RF_RUST_LIB"] ?? "\(repoRoot)
 
 let package = Package(
     name: "RustyFiles",
-    platforms: [.macOS("26.0")],
+    platforms: [.macOS("14.0")],
     targets: [
         // The C header UniFFI generates for the Rust core (copied in by build.sh).
         .target(name: "rf_macFFI", path: "Sources/rf_macFFI"),
@@ -31,5 +34,5 @@ let package = Package(
             ]
         ),
     ],
-    swiftLanguageModes: [.v5]
+    swiftLanguageVersions: [.v5]
 )
