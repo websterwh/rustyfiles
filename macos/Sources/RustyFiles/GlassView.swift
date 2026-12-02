@@ -27,6 +27,7 @@ protocol GlassSurface: AnyObject {
 #if compiler(>=6.2)
 /// Liquid Glass itself: `NSGlassEffectView`, which the SDK knows from macOS 26 on. Declared only
 /// where the SDK has it, so this file also compiles with the toolchains that build on Sonoma.
+@available(macOS 26.0, *)
 @MainActor
 private final class LiquidGlassSurface: NSView, GlassSurface {
     private let effect = NSGlassEffectView(frame: .zero)

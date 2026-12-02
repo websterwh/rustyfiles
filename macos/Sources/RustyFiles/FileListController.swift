@@ -512,7 +512,8 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
         func head(_ c: ListColumn) -> CGFloat { w(c.title, Metrics.textXs) }
         let now = Int64(Date().timeIntervalSince1970 * 1000)
         let day: Int64 = 86_400_000
-        let dates = [400 * day, 59 * 60_000, 23 * 3_600_000, 6 * day].map { ItemDisplay.date(now - $0, style: AppSettings.dateStyle) }
+        let ages: [Int64] = [400 * day, 59 * 60_000, 23 * 3_600_000, 6 * day]
+        let dates = ages.map { ItemDisplay.date(now - $0, style: AppSettings.dateStyle) }
         let dateW = dates.map { w($0) }.max() ?? 0
         let sizes: [UInt64] = [1023, 1023 << 10, 104_752_742, 10_726_932_152, 1023 << 30]
         var sizeW = sizes.map { w(formatSize(bytes: $0)) }.max() ?? 0

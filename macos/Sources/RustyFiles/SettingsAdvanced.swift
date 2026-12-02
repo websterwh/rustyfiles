@@ -258,7 +258,9 @@ extension SettingsContent {
 
     static func advancedRows() -> [SettingsRow] {
         let login = SMAppService.mainApp.status == .enabled
-        return [
+        // in three arrays: one literal this long takes the compiler minutes to type-check (and
+        // Xcode 16 gives up on it), so each part has its type written out
+        let starting: [SettingsRow] = [
             .section(String(localized: "Starting and closing")),
             .card(
                 title: String(localized: "Open rustyfiles when you log in"), detail: nil, icon: "power",
@@ -297,6 +299,8 @@ extension SettingsContent {
                 title: String(localized: "Open archives with rustyfiles"),
                 detail: String(localized: "ZIP, 7z and RAR files opened from Finder or other apps open here, like folders."), icon: "archive",
                 control: .buttons([(String(localized: "Make rustyfiles the default"), { ArchiveDefaults.claim() })])),
+        ]
+        let copying: [SettingsRow] = [
             .section(String(localized: "Copying")),
             .card(
                 title: String(localized: "Show progress"), detail: nil, icon: "gauge",
@@ -317,6 +321,8 @@ extension SettingsContent {
                 control: .choice(
                     options: [("0", String(localized: "No limit"))] + [5, 10, 20, 50, 100, 200].map { ("\($0)", "\($0) MB/s") },
                     get: { "\(AppSettings.copyLimit)" }, set: { AppSettings.copyLimit = Int($0) ?? 0 })),
+        ]
+        let tools: [SettingsRow] = [
             .section(String(localized: "Tools")),
             .card(
                 title: String(localized: "Show “Flatten folder” in the menu"),
@@ -343,7 +349,8 @@ extension SettingsContent {
                 })])),
             // Developer tools live here now, as on Windows (cc774b1)
             .section(String(localized: "Developer tools")),
-        ] + devRows()
+        ]
+        return starting + copying + tools + devRows()
     }
 }
 
