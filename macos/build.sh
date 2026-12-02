@@ -58,7 +58,15 @@ fi
 cp "$ICNS" "$APP/Contents/Resources/AppIcon.icns"
 
 # The Lucide icons the interface draws (the set the Windows app uses, from gpui-kit-assets).
-LUCIDE="$(ls -d "${CARGO_HOME:-$HOME/.cargo}"/registry/src/*/gpui-kit-assets-0.9.0/assets/icons | head -1)"
+# The crate comes with the Windows workspace's dependencies, which a Mac-only checkout never
+# fetched: ask Cargo for the tree (it unpacks the sources) when the icons are not there yet.
+CARGO_HOME_DIR="${CARGO_HOME:-$HOME/.cargo}"
+LUCIDE="$(ls -d "$CARGO_HOME_DIR"/registry/src/*/gpui-kit-assets-0.9.0/assets/icons 2>/dev/null | head -1 || true)"
+if [ -z "$LUCIDE" ]; then
+    echo "==> Lucide icons (fetching gpui-kit-assets)"
+    cargo metadata --manifest-path Cargo.toml --format-version 1 >/dev/null
+    LUCIDE="$(ls -d "$CARGO_HOME_DIR"/registry/src/*/gpui-kit-assets-0.9.0/assets/icons | head -1)"
+fi
 mkdir -p "$APP/Contents/Resources/icons"
 grep -v '^#' macos/icons.txt | while read -r name; do
     [ -n "$name" ] && cp "$LUCIDE/$name.svg" "$APP/Contents/Resources/icons/"

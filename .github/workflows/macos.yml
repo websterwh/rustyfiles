@@ -1,0 +1,76 @@
+name: macOS
+
+# The Mac app is built on a Mac only: crates/rf-mac is a Rust workspace of its own and macos/ a
+# Swift package, built together by macos/build.sh. This runs that script on two toolchains:
+#   - macOS 15 with Xcode 16: the SDK that has no Liquid Glass, which is what a Sonoma user builds
+#     with, so it proves the app still compiles and links against the macOS 14 SDK and runtime;
+#   - macOS 26 with Xcode 26: Liquid Glass compiled in.
+# Both then check that the app's minimum really is macOS 14, in the plist and in the binary.
+on:
+  pull_request:
+    paths: &mac_paths
+      - "macos/**"
+      - "crates/rf-mac/**"
+      - "crates/rf-core/**"
+      - "crates/rf-archive/**"
+      - "crates/rf-nearby/**"
+      - "vendor/velopack/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/macos.yml"
+  push:
+    branches: [main, macos-14-sonoma]
+    paths: *mac_paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            xcode: "16"
+            name: macOS 15, Xcode 16 (no Liquid Glass)
+          - runner: macos-26
+            xcode: "26"
+            name: macOS 26, Xcode 26 (Liquid Glass)
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode
+        run: |
+          # the newest Xcode of the line this job proves; the image has several installed
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_${{ matrix.xcode }}*.app | sort -V | tail -1)"
+          xcodebuild -version
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          # the Mac core is a workspace of its own and builds into target/mac
+          workspaces: "crates/rf-mac -> target/mac"
+      - name: Build
+        run: ./macos/build.sh release
+      - name: Check the minimum system version
+        run: |
+          plist=macos/build/rustyfiles.app/Contents/Info.plist
+          bin=macos/build/rustyfiles.app/Contents/MacOS/RustyFiles
+          minos="$(otool -l "$bin" | awk '/LC_BUILD_VERSION/{f=1} f && $1=="minos"{print $2; exit}')"
+          echo "Info.plist LSMinimumSystemVersion: $(plutil -extract LSMinimumSystemVersion raw "$plist")"
+          echo "binary minimum: $minos"
+          test "$(plutil -extract LSMinimumSystemVersion raw "$plist")" = "14.0"
+          test "$minos" = "14.0"
+      - name: Zip
+        run: ditto -c -k --sequesterRsrc --keepParent macos/build/rustyfiles.app rustyfiles-mac-${{ matrix.runner }}.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rustyfiles-mac-${{ matrix.runner }}
+          path: rustyfiles-mac-${{ matrix.runner }}.zip
+          if-no-files-found: error
